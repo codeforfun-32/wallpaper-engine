@@ -1,0 +1,74 @@
+import { Button, CheckBox, ComboBox, Slider, VerticalBox, HorizontalBox, GroupBox } from "std-widgets.slint";
+
+component Adjust inherits HorizontalLayout {
+    in property <string> label;
+    in property <float> min: -100;
+    in property <float> max: 100;
+    in-out property <float> value;
+    callback changed();
+    spacing: 10px;
+    Text { text: label; width: 90px; vertical-alignment: center; }
+    Slider { minimum: min; maximum: max; value <=> root.value; changed => { root.changed(); } }
+    Text { text: round(root.value); width: 40px; vertical-alignment: center; }
+}
+
+export component App inherits Window {
+    title: "Wallpaper Settings";
+    preferred-width: 520px;
+
+    in property <string> file;
+    in property <string> status;
+    in-out property <int> fit;
+    in-out property <float> speed;
+    in-out property <float> brightness;
+    in-out property <float> contrast;
+    in-out property <float> saturation;
+    in-out property <float> hue;
+    in-out property <float> volume;
+    in-out property <bool> pause-covered;
+    in-out property <bool> pause-battery;
+    in-out property <bool> autostart;
+
+    callback choose();
+    callback start();
+    callback stop();
+    callback changed();
+    callback reset();
+    callback autostart-changed();
+
+    VerticalBox {
+        GroupBox {
+            title: "Wallpaper (video, GIF or picture)";
+            VerticalBox {
+                Text { text: file == "" ? "No file chosen" : file; overflow: elide; }
+                HorizontalBox {
+                    Button { text: "Choose file"; clicked => { root.choose(); } }
+                    Button { text: "Start"; primary: true; clicked => { root.start(); } }
+                    Button { text: "Stop"; clicked => { root.stop(); } }
+                }
+            }
+        }
+        GroupBox {
+            title: "Edit";
+            VerticalBox {
+                ComboBox { model: ["Fill screen", "Fit inside", "Stretch"]; current-index <=> root.fit; selected => { root.changed(); } }
+                Adjust { label: "Speed %"; min: 25; max: 200; value <=> root.speed; changed => { root.changed(); } }
+                Adjust { label: "Brightness"; value <=> root.brightness; changed => { root.changed(); } }
+                Adjust { label: "Contrast"; value <=> root.contrast; changed => { root.changed(); } }
+                Adjust { label: "Saturation"; value <=> root.saturation; changed => { root.changed(); } }
+                Adjust { label: "Color shift"; value <=> root.hue; changed => { root.changed(); } }
+                Adjust { label: "Volume"; min: 0; max: 100; value <=> root.volume; changed => { root.changed(); } }
+                Button { text: "Reset edits"; clicked => { root.reset(); } }
+            }
+        }
+        GroupBox {
+            title: "Behaviour";
+            VerticalBox {
+                CheckBox { text: "Pause when a maximized or full-screen app is open"; checked <=> root.pause-covered; toggled => { root.changed(); } }
+                CheckBox { text: "Pause on battery"; checked <=> root.pause-battery; toggled => { root.changed(); } }
+                CheckBox { text: "Start with Windows"; checked <=> root.autostart; toggled => { root.autostart-changed(); } }
+            }
+        }
+        Text { text: status; wrap: word-wrap; }
+    }
+}
